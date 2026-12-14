@@ -81,12 +81,14 @@ function formatDetectedLocality(address = {}) {
 }
 
 async function reverseGeocodeCoordinates(coordinates, signal) {
+  // Round to ~1km before sending to a third party: locality detection only
+  // needs city-level precision, not the user's exact position.
   const params = new URLSearchParams({
     format: 'jsonv2',
-    lat: String(coordinates.latitude),
-    lon: String(coordinates.longitude),
+    lat: coordinates.latitude.toFixed(2),
+    lon: coordinates.longitude.toFixed(2),
     addressdetails: '1',
-    zoom: '14'
+    zoom: '10'
   });
   const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${params.toString()}`, {
     signal,
